@@ -5,20 +5,45 @@
   channel = "stable-24.05"; # or "unstable"
   # Use https://search.nixos.org/packages to find packages
   packages = [
-    # pkgs.go
-    # pkgs.python311
-    # pkgs.python311Packages.pip
-    # pkgs.nodejs_20
+    # golang
+    pkgs.go
+    pkgs.gopls
+    pkgs.gotools
+    pkgs.golangci-lint
+
+    # nodejs
+    pkgs.nodejs_20
+    pkgs.nodePackages.npm
+    pkgs.nodePackages.typescript
+    pkgs.nodePackages.typescript-language-server
     # pkgs.nodePackages.nodemon
+
+    # Database
+    pkgs.postgresql
+
+    # container
+    pkgs.docker
+    pkgs.docker-compose
   ];
   # Sets environment variables in the workspace
-  env = {};
+  env = {
+    GOPATH = "$HOME/go";
+  };
+  
+  services.docker.enable = true;
   idx = {
     # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
     extensions = [
       # "vscodevim.vim"
+      "golang.go"
+      "dbaeumer.vscode-eslint"
+      "esbenp.prettier-vscode"
+      "bradlc.vscode-tailwindcss"
+      "mtxr.sqltools"
+      "redhat.vscode-yaml"
       "google.gemini-cli-vscode-ide-companion"
     ];
+
     # Enable previews
     previews = {
       enable = true;
@@ -39,10 +64,9 @@
     workspace = {
       # Runs when a workspace is first created
       onCreate = {
+        setup-go = "go install golang.org/x/tools/gopls/@latest";
         # Example: install JS dependencies from NPM
-        # npm-install = "npm install";
-        # Open editors for the following files by default, if they exist:
-        default.openFiles = [ ".idx/dev.nix" "README.md" ];
+        npm-install = "npm install";
       };
       # Runs when the workspace is (re)started
       onStart = {
